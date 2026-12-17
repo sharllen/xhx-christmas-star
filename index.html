@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>馨蕙馨牙醫｜尋找聖誕星星</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/theme.css">
+  <link rel="stylesheet" href="./css/game.css">
+</head>
+<body class="game-page">
+  <div class="game-viewport">
+    <!-- 專屬手繪聖誕溫馨客廳場景 + 柔光暗角 + 雪花星塵 Canvas -->
+    <div id="stage-bg" class="stage-bg" aria-hidden="true"></div>
+    <div id="stage-vignette" class="stage-vignette" aria-hidden="true"></div>
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+    <div id="flash-overlay" class="flash-overlay" aria-hidden="true"></div>
+
+    <!-- 極簡頂部遊戲 HUD -->
+    <header class="game-hud">
+      <div class="hud-clinic-pill">
+        <span>⭐</span>
+        <span id="clinic-badge">馨蕙馨牙醫</span>
+      </div>
+      <div class="hud-actions">
+        <button type="button" id="btn-show-prizes" class="hud-icon-btn">🎁 活動好禮</button>
+      </div>
+    </header>
+
+    <!-- 狀態橫幅（活動暫停／測試模式） -->
+    <div id="status-banner" class="hud-status-banner" hidden></div>
+
+    <!-- 場景 1：夢幻開場畫面 -->
+    <section id="scene-title" class="scene">
+      <div class="title-crest">
+        <div id="title-brand" class="title-brand">馨蕙馨牙醫・歲末感恩</div>
+        <h1 id="event-title" class="title-logo">尋找聖誕星星</h1>
+        <p id="title-sub" class="title-sub">尋找幸福・微笑迎新歲</p>
+      </div>
+
+      <!-- 放大鏡＋閃耀幸運星星主視覺徽章 -->
+      <div class="title-hero-emblem" aria-hidden="true">
+        <div class="title-hero-glow"></div>
+        <svg viewBox="0 0 160 160" width="164" height="164">
+          <defs>
+            <linearGradient id="starGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff8d6"/>
+              <stop offset="50%" stop-color="#ffd25a"/>
+              <stop offset="100%" stop-color="#e2941e"/>
+            </linearGradient>
+            <linearGradient id="lensRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe7a3"/>
+              <stop offset="55%" stop-color="#d4932a"/>
+              <stop offset="100%" stop-color="#8b5314"/>
+            </linearGradient>
+            <linearGradient id="handleWood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a65c2e"/>
+              <stop offset="100%" stop-color="#5c2d12"/>
+            </linearGradient>
+            <radialGradient id="lensGlass" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.65)"/>
+              <stop offset="55%" stop-color="rgba(255,239,190,0.22)"/>
+              <stop offset="100%" stop-color="rgba(255,204,102,0.1)"/>
+            </radialGradient>
+          </defs>
+          <rect x="106" y="102" width="16" height="44" rx="8" transform="rotate(-42 114 124)" fill="url(#handleWood)" stroke="#ffe5a3" stroke-width="2"/>
+          <circle cx="72" cy="70" r="46" fill="url(#lensGlass)" stroke="url(#lensRing)" stroke-width="8"/>
+          <path d="M72 34 L81 56 L105 58 L87 74 L92 98 L72 85 L52 98 L57 74 L39 58 L63 56 Z" fill="url(#starGold)" stroke="#fffdf2" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M44 46 A34 34 0 0 1 68 32" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="128" cy="40" r="3.5" fill="#fff6cc"/>
+          <circle cx="24" cy="108" r="2.8" fill="#ffe28a"/>
+        </svg>
+      </div>
+
+      <div class="title-cta-wrap">
+        <p class="title-tagline">在溫馨聖誕場景中，找出 5 顆隱藏的幸運星星！</p>
+        <button type="button" id="btn-start-game" class="btn-game-start" disabled>✨ 載入聖誕星光...</button>
+        <div id="event-period" class="title-period">活動期間：2026/12/22 – 2027/01/02</div>
+      </div>
+    </section>
+
+    <!-- 場景 2：眼力大挑戰！在聖誕場景中尋找 5 顆隱藏星星 -->
+    <section id="scene-seek" class="scene seek-scene" hidden>
+      <div class="seek-hud-bar">
+        <div class="seek-progress-wrap" aria-live="polite">
+          <div class="seek-slots" id="seek-slots" aria-label="已找到的幸運星星進度">
+            <span class="seek-slot" data-slot="0">★</span>
+            <span class="seek-slot" data-slot="1">★</span>
+            <span class="seek-slot" data-slot="2">★</span>
+            <span class="seek-slot" data-slot="3">★</span>
+            <span class="seek-slot" data-slot="4">★</span>
+          </div>
+          <span id="seek-counter" class="seek-counter">已找到 0 / 5 顆</span>
+        </div>
+        <button type="button" id="btn-hint" class="seek-hint-btn">🔍 提示</button>
+      </div>
+
+      <div id="seek-board" class="seek-board" role="application" aria-label="尋找聖誕星星尋寶場景"></div>
+
+      <div id="seek-toast" class="seek-toast" role="status" aria-live="polite" hidden></div>
+
+      <div class="seek-bottom-tip">
+        <span>✨ 仔細觀察樹枝、花圈、窗邊與禮物，點擊藏起來的幸運星星！</span>
+      </div>
+    </section>
+
+    <!-- 場景 3：集滿 5 顆星！點亮聖誕許願星揭曉好禮 -->
+    <section id="scene-wish" class="scene wish-scene" hidden>
+      <div class="stage-prompt">
+        <h2 id="wish-heading">🎉 5 顆幸運星星全數集齊！</h2>
+        <p id="wish-sub">把歲末的幸福與祝福凝聚成許願星吧</p>
+      </div>
+
+      <button type="button" id="btn-wish-star" class="wish-hero-btn" aria-label="點擊聖誕許願星揭曉您的好禮">
+        <div class="wish-aura" aria-hidden="true"></div>
+        <div class="wish-orbit" aria-hidden="true">
+          <span class="orbit-dot d1">✦</span>
+          <span class="orbit-dot d2">✦</span>
+          <span class="orbit-dot d3">✦</span>
+          <span class="orbit-dot d4">✦</span>
+          <span class="orbit-dot d5">✦</span>
+        </div>
+        <svg class="wish-star-svg" viewBox="0 0 140 140" aria-hidden="true">
+          <defs>
+            <linearGradient id="wishStarGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="35%" stop-color="#ffe894"/>
+              <stop offset="75%" stop-color="#f7b731"/>
+              <stop offset="100%" stop-color="#d47f12"/>
+            </linearGradient>
+          </defs>
+          <path d="M70 10 L86 48 L128 52 L96 80 L106 122 L70 100 L34 122 L44 80 L12 52 L54 48 Z" fill="url(#wishStarGrad)" stroke="#fffdf2" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M70 28 L79 53 L105 56 L85 73 L91 98 L70 85 L49 98 L55 73 L35 56 L61 53 Z" fill="rgba(255,255,255,0.45)"/>
+        </svg>
+      </button>
+
+      <div id="wish-tip" class="wish-tip">👆 點擊閃耀聖誕星，立即揭曉好禮！</div>
+    </section>
+
+    <!-- 場景 4：華麗開獎＋實體好禮大圖＋診所粉絲團直連頁 -->
+    <section id="scene-reveal" class="scene reveal-scene" hidden>
+      <div class="sunburst-bg" aria-hidden="true"></div>
+
+      <article id="reveal-card" class="reveal-card">
+        <div class="reveal-ribbon" id="v-badge">🌟 恭喜獲得</div>
+
+        <!-- 禮品展示圖框 -->
+        <div class="reveal-photo-frame" id="v-photo-frame">
+          <img id="v-prize-img" class="reveal-prize-img" src="./assets/prize-dental-kit.jpg" alt="潔牙隨身組">
+          <div id="v-consolation-icon" class="consolation-icon" hidden aria-hidden="true">⭐🎄✨</div>
+        </div>
+
+        <h2 class="reveal-prize-name" id="v-gift-name">潔牙隨身組</h2>
+        <p class="reveal-desc" id="v-desc">外出旅遊、飯後潔牙必備好物，隨時保持清新口氣，陪您綻放自信微笑！</p>
+
+        <!-- 簡潔參與資訊小卡 -->
+        <div class="claim-info-pill">
+          <span class="claim-info-clinic" id="v-clinic-name">馨蕙馨牙醫</span>
+          <span class="claim-info-sep">・</span>
+          <span class="claim-info-code" id="v-claim-id">XHX-000000</span>
+        </div>
+
+        <!-- 粉絲團直連按鈕區塊（取代櫃檯核銷畫面） -->
+        <div class="fanpage-cta-box">
+          <a
+            id="btn-fanpage"
+            class="btn-fanpage"
+            href="https://www.facebook.com/profile.php?id=100092637876364"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="fb-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path fill="currentColor" d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94Z"/>
+            </svg>
+            <span id="btn-fanpage-label">前往馨蕙馨牙醫粉絲團</span>
+          </a>
+          <p class="fanpage-hint" id="v-fanpage-hint">
+            點擊上方按鈕前往診所官方粉絲團，掌握最新護牙知識與專屬好康 ✨
+          </p>
+          <button
+            type="button"
+            id="btn-reveal-test-retry"
+            class="btn btn-ghost btn-sm"
+            style="width:100%; margin-top:0.65rem;"
+            hidden
+          >
+            🔄 重新測試一次（測試版專用・12/22 自動隱藏）
+          </button>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <!-- 原生 <dialog>：活動好禮預覽（單一禮品專屬介紹卡） -->
+  <dialog id="prizes-dialog" class="poster-dialog" closedby="any" aria-labelledby="prizes-dialog-title">
+    <div class="dialog-body">
+      <h1 id="prizes-dialog-title" class="dialog-title">🎁 歲末限定好禮</h1>
+      <div id="prizes-custom-showcase" class="custom-prizes-showcase"></div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-close-prizes" class="btn btn-primary btn-sm">返回遊戲</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/game-app.js?v=20261217b"></script>
+</body>
+</html>
