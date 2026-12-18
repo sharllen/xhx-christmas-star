@@ -18,7 +18,7 @@ const clinicId = (params.get("clinic") || DEFAULT_CLINIC_ID).trim().toLowerCase(
 const STORAGE_KEY = `xhx_xmas_star_2026_v1_${clinicId}`;
 
 const TARGET_STARS = 5;
-const GIFT_IMAGE_SRC = "./assets/prize-dental-kit.jpg";
+const GIFT_IMAGE_SRC = "./assets/prize-dental-kit.jpg?v=20261219";
 
 // 5 個黃金安全可視區的藏星點位（全部集中在畫面中段 y: 34% ~ 82%，避開上方 HUD／橫幅與底部文字）
 const HIDING_ZONES = [
